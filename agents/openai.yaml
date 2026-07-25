@@ -1,0 +1,7 @@
+interface:
+  display_name: "QA Google Sheets Checklist"
+  short_description: "Create Floship QA checklists in Sheets."
+  default_prompt: "Use $qa-google-sheets-checklist to create a Floship QA checklist in Google Sheets from the provided ticket, table, or feature description."
+
+policy:
+  allow_implicit_invocation: true
