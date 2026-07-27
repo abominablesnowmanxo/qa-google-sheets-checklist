@@ -1,11 +1,11 @@
 ---
 name: qa-google-sheets-checklist
-description: Create Floship QA checklists as Google Sheets using the Google Drive plugin and the saved checklist template style. Use when Codex needs to turn a ticket, feature description, page/tab table, regression scope, dashboard list, or QA notes into a Google Sheets checklist with clear test rows, status dropdowns, and Floship checklist formatting.
+description: Create and update Floship QA checklists as Google Sheets using the Google Drive plugin and the saved checklist template style. Use when Codex needs to turn a ticket, feature description, page/tab table, regression scope, dashboard list, or QA notes into a checklist; process reviewer feedback; add screenshot evidence; renumber checks; or repair checklist formatting and dropdowns.
 ---
 
 # QA Google Sheets Checklist
 
-Use this skill to create QA checklist spreadsheets in Google Sheets for Floship.
+Use this skill to create and maintain QA checklist spreadsheets in Google Sheets for Floship.
 
 ## Required Skills and Tools
 
@@ -18,15 +18,19 @@ Use the unified Google Drive plugin as the connector, then route each operation 
 
 Read the selected sub-skills and their required references before acting. Do not treat Drive file operations, Sheets cell operations, and Drive comments as one interchangeable tool surface.
 
-Preferred flow:
+For a new checklist:
 
 1. Create the destination with the native-template route or its defined fallback.
 2. Name the file after the ticket or requested checklist.
 3. Use one worksheet named `checklist`.
-4. Populate the checklist using the seven-column structure from the style reference.
-5. Apply all formatting and dropdown rules from `references/checklist-style-guide.md`.
-6. Delete unused rows below the final checklist row.
-7. Run the content, structure, formatting, validation, and rich-text verification below.
+
+For a new or existing checklist:
+
+1. Read the current worksheet structure and all source material or reviewer feedback relevant to the requested change.
+2. Populate or update the checklist using the seven-column structure from the style reference.
+3. Apply or preserve all formatting and dropdown rules from `references/checklist-style-guide.md`.
+4. Delete unused rows below the final checklist row when rebuilding or shortening the checklist.
+5. Run the content, structure, formatting, validation, and rich-text verification below.
 
 ## Style Reference
 
@@ -99,54 +103,11 @@ For feature tickets:
 
 ## List Page Checklist Flow
 
-Before writing list-page checks, inspect the actual page implementation or API metadata. Identify visible columns, clickable fields, download fields, filters, search availability, pagination, add/create controls, empty states, and any custom renderers. Do not assume a client-side section exists when the page is admin-only.
+Before creating or changing list-page checks, read [references/list-page-check-guide.md](references/list-page-check-guide.md). It gives the implementation-discovery steps, atomic coverage baseline for layout, columns, filters (including required multiselect coverage), pagination, files, and creation permissions. Use it only after confirming the actual page contract; do not invent behaviours the page does not implement.
 
-Use a structure like:
+## Create/Edit Page Checklist Flow
 
-- `<Page Name> - List Page`
-- `Page access and layout`
-- `Table columns and row navigation`
-- `<Column name> column`
-- `<Column name> column and filter`
-- `Add new <record> entry point`
-
-Avoid generic parent rows like `ADMIN SIDE` unless the checklist intentionally compares admin/client coverage.
-
-For page access and layout:
-
-- Add basic page-open and title checks.
-- Add search presence/absence only after confirming whether the page supports search.
-- Add filter icon/drawer and selected-filter summary checks when filters are available.
-- Add empty-state checks when the page has a no-results state.
-- Keep pagination checks here unless pagination is itself a large feature.
-
-For pagination, make checks atomic:
-
-- Pagination controls are present when the list has more records than one page can show.
-- Pagination summary displays the current row count and total count, for example `Showing 50 rows of 527`.
-- Next-page arrow loads the next page.
-- Previous-page arrow returns to the previous page.
-- Clicking a page number loads the selected page.
-- Active filters remain applied while paging.
-
-For table and column coverage:
-
-- Add one check for the expected table headers and their order.
-- Keep generic table checks directly under `Table columns and row navigation`, such as browser Back returning to the list and row data staying aligned after horizontal scrolling.
-- Give every visible column coverage.
-- Use a dedicated column subcategory when a column has multiple checks or behaviors.
-- Separate title/navigation checks from generic table layout checks.
-
-For filters:
-
-- Add checks for filter presence, available choices, selecting one value, and clearing the filter.
-- If the filter supports multiselect checkboxes, always add a separate check for selecting multiple values.
-
-For download/file columns:
-
-- Add separate checks that the download link is displayed when a file exists, clicking it opens or downloads the file, and the downloaded file matches the selected row.
-- Add special renderer checks only when the implementation has them, for example dummy-label text instead of a PDF download link.
-- Avoid `-`/empty-file placeholder checks unless explicitly requested or the empty state is important.
+Before creating or changing create-page or edit-page checks, read [references/create-edit-page-check-guide.md](references/create-edit-page-check-guide.md). It gives the implementation-discovery steps and coverage baseline for page layout, form fields, read-only information, separate top and bottom action blocks, permissions, validation, persistence, dates, history, and workflow outputs. Use it only after confirming the create/edit contract and mode-specific differences; do not invent behaviours the page does not implement.
 
 ## Screenshot Evidence Flow
 
