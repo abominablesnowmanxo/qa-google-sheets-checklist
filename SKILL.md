@@ -103,7 +103,7 @@ For feature tickets:
 
 ## List Page Checklist Flow
 
-Before creating or changing list-page checks, read [references/list-page-check-guide.md](references/list-page-check-guide.md). It gives the implementation-discovery steps, atomic coverage baseline for layout, columns, filters (including required multiselect coverage), pagination, files, and creation permissions. Use it only after confirming the actual page contract; do not invent behaviours the page does not implement.
+Before creating or changing list-page checks, read [references/list-page-check-guide.md](references/list-page-check-guide.md). It gives the implementation-discovery steps and atomic coverage baseline for layout, search, columns, sorting, filters (including multiselect and combined-filter coverage), pagination, files, page states, and creation permissions. Use it only after confirming the actual page contract; do not invent behaviours the page does not implement.
 
 ## Create/Edit Page Checklist Flow
 
