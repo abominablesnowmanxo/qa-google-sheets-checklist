@@ -8,9 +8,9 @@ Template sheet name:
 
 ## Columns
 
-Use seven columns:
+Use eight columns:
 
-When starting from a legacy six-column template, insert the final `TestPlanIt` column before writing checklist rows.
+When starting from a legacy seven-column template, insert `Attachments` before `Area` so the existing `Area` and `TestPlanIt` columns shift to `G` and `H`. For a legacy six-column template, insert `Attachments` before `Area`, then add the final `TestPlanIt` column.
 
 | Column | Header |
 | --- | --- |
@@ -19,10 +19,11 @@ When starting from a legacy six-column template, insert the final `TestPlanIt` c
 | C | Status |
 | D | QA Comment/Bug Description |
 | E | Dev Comment |
-| F | Area |
-| G | TestPlanIt |
+| F | Attachments |
+| G | Area |
+| H | TestPlanIt |
 
-Always include the final `TestPlanIt` column. For a check taken from TestPlanIt, add a clickable rich-text `TestPlanIt #<case ID>` label linked to the source case. Leave it blank for checks not taken from TestPlanIt and for all category rows.
+Always include `Attachments` in column `F` and the final `TestPlanIt` column in `H`. Leave `Attachments` blank until evidence is added. For a check taken from TestPlanIt, add a clickable rich-text `TestPlanIt #<case ID>` label linked to the source case. Leave it blank for checks not taken from TestPlanIt and for all category rows.
 
 ## Sections
 
@@ -38,15 +39,16 @@ For dashboard/page-tab checklists, use one major section such as the ticket or c
 - Font: Arial, 10 pt throughout the used checklist range. Headers and section/category rows remain bold.
 - Header row: pale yellow `#ffe599`, bold, centered, wrapped.
 - Column A: pale yellow `#ffe599` down the sheet.
-- Major section rows: blue `#4285f4` across columns `B:G`, bold black text with the label in column `B`.
-- Subsection rows: cyan `#46bdc6` across columns `B:G`, bold label in column `B`.
-- Nested subcategory rows: lighter cyan `#bcecf2` across columns `B:G`, with a bold label in column `B`. Use these rows when a subsection needs child groups, such as dashboard tabs containing graph-level checks.
+- Major section rows: blue `#4285f4` across columns `B:H`, bold black text with the label in column `B`.
+- Subsection rows: cyan `#46bdc6` across columns `B:H`, bold label in column `B`.
+- Nested subcategory rows: lighter cyan `#bcecf2` across columns `B:H`, with a bold label in column `B`. Use these rows when a subsection needs child groups, such as dashboard tabs containing graph-level checks.
 - Body rows: white background.
 - Apply solid black borders around every cell in the used checklist range, including blank cells.
 - Description cells: left aligned, vertically middle, wrapped text.
 - Status cells: centered, vertically middle, wrapped text.
 - Area cells: centered, vertically middle, wrapped text.
 - Comment cells: left aligned, vertically middle, wrapped text.
+- Attachments cells: centered, vertically middle, wrapped text; preserve rich-text links.
 - TestPlanIt cells: centered, vertically middle, wrapped text; preserve rich-text links.
 - Delete all unused rows below the final checklist row so the worksheet ends at the checklist.
 
@@ -59,8 +61,9 @@ Set column widths close to:
 - C: `91px`
 - D: `388px`
 - E: `143px`
-- F: `120px`
-- G: `140px`
+- F: `140px`
+- G: `120px`
+- H: `140px`
 
 ## Status Values
 

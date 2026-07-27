@@ -27,7 +27,7 @@ For a new checklist:
 For a new or existing checklist:
 
 1. Read the current worksheet structure and all source material or reviewer feedback relevant to the requested change.
-2. Populate or update the checklist using the seven-column structure from the style reference.
+2. Populate or update the checklist using the eight-column structure from the style reference.
 3. Apply or preserve all formatting and dropdown rules from `references/checklist-style-guide.md`.
 4. Delete unused rows below the final checklist row when rebuilding or shortening the checklist.
 5. Run the content, structure, formatting, validation, and rich-text verification below.
@@ -53,7 +53,11 @@ If the native copy route is unavailable after a grounded attempt:
 
 Do not create a blank Google Sheet directly while the installed `spreadsheets:Spreadsheets` capability and native import action are available. Do not repeatedly retry a failed template copy; report the original failure if the fallback is also unavailable.
 
-Ensure column G exists even when starting from a legacy six-column template.
+When starting from a legacy checklist, preserve existing values and rich-text links while upgrading the structure:
+
+- For a seven-column checklist, insert `Attachments` before `Area` so the existing `Area` and `TestPlanIt` columns shift to `G` and `H`.
+- For a six-column checklist, insert `Attachments` before `Area`, then add the final `TestPlanIt` column.
+- Confirm the finished worksheet has columns `A:H` in the canonical order below.
 
 ## Checklist Structure
 
@@ -66,12 +70,13 @@ Use these columns:
 | C | Status |
 | D | QA Comment/Bug Description |
 | E | Dev Comment |
-| F | Area |
-| G | TestPlanIt |
+| F | Attachments |
+| G | Area |
+| H | TestPlanIt |
 
-Leave `Status`, `QA Comment/Bug Description`, `Dev Comment`, and `Area` blank for new checklists.
+Leave `Status`, `QA Comment/Bug Description`, `Dev Comment`, `Attachments`, and `Area` blank for new checklists.
 
-Always include the final `TestPlanIt` column. When an executable check was taken from a TestPlanIt test case, populate it with a clickable rich-text label in the form `TestPlanIt #<case ID>` that links directly to that case. Use the TestPlanIt case URL supplied by TestPlanIt; do not show a raw URL. Leave the cell blank for checks that were not taken from TestPlanIt, and for all category rows.
+Always include `Attachments` in column `F` and the final `TestPlanIt` column in `H`. Leave `Attachments` blank until evidence is added. When an executable check was taken from a TestPlanIt test case, populate `H` with a clickable rich-text label in the form `TestPlanIt #<case ID>` that links directly to that case. Use the TestPlanIt case URL supplied by TestPlanIt; do not show a raw URL. Leave the cell blank for checks that were not taken from TestPlanIt, and for all category rows.
 
 Apply the Status and Area dropdowns defined in the style guide only to numbered executable check rows. Do not apply either dropdown to major section, subsection, or nested subcategory rows.
 
@@ -80,7 +85,7 @@ Apply the Status and Area dropdowns defined in the style guide only to numbered 
 - Start executable-row numbering at `1`.
 - Increment by `1` continuously across the entire worksheet in visible row order.
 - Do not restart numbering at major sections, subsections, or nested subcategories.
-- Keep column `A` for the header row and all category rows blank.
+- Set `A1` to `№` and `B1` to `Description`. Keep column `A` blank for all category rows.
 - After inserting, deleting, moving, or rebuilding rows, renumber all executable rows before final verification. The finished sequence must contain no gaps or duplicates.
 
 ## Scenario Writing
@@ -111,16 +116,16 @@ Before creating or changing create-page or edit-page checks, read [references/cr
 
 ## Screenshot Evidence Flow
 
-When the user asks to add screenshots to a checklist cell:
+When the user asks to add screenshots to a checklist row:
 
-- Read the target cell and its rich-text metadata before writing.
-- Preserve all existing QA text. Never replace the cell with only a screenshot link.
+- Resolve the row, then read its `Attachments` cell in column `F` and its rich-text metadata before writing.
+- Preserve all existing attachment text and links. Never replace the cell with only the new screenshot link.
 - Use this canonical Drive folder for screenshot evidence:
   `https://drive.google.com/drive/u/1/folders/1W64h3HlrSJ-Xd4n7e3CSa89b1CzRGsh7`
 - List the canonical folder and reuse its `<ticket> screenshots` subfolder when present. Otherwise, create that ticket subfolder directly inside the canonical folder. Use one folder per ticket, not one folder per cell.
 - Upload the screenshot to the ticket subfolder. Never put a raw local path in the sheet.
-- Name uploaded files with the ticket, cell, and a descriptive label, for example `FP-17278 D10 validation-error.png`.
-- Append each screenshot as a clickable `Screenshot` label on a new line below the existing text:
+- Name uploaded files with the ticket, attachment cell, and a descriptive label, for example `FP-17278 F10 validation-error.png`.
+- Append each screenshot as a clickable `Screenshot` label on a new line in the `Attachments` cell:
 
 ```text
 Screenshot
@@ -128,22 +133,22 @@ Screenshot
 
 - If there are multiple screenshots, append one clickable `Screenshot` line per file.
 - Use a string cell value with `textFormatRuns` so each `Screenshot` label is clickable. Do not use a `HYPERLINK` formula because it replaces the existing cell text. Do not leave naked Drive URLs in the cell.
-- Preserve existing rich-text runs and cell formatting, status dropdowns, and checklist row structure. Only update the target comment cell content and `textFormatRuns` unless the user asks for more.
+- Preserve existing rich-text runs and cell formatting, status and area dropdowns, and checklist row structure. Only update the target `Attachments` cell content and `textFormatRuns` unless the user asks for more.
 - Increase the row height only when needed to show the appended lines.
-- Verify the target cell with rich-text metadata and list the ticket screenshot folder after writing.
+- Verify the target `Attachments` cell with rich-text metadata and list the ticket screenshot folder after writing.
 
 After reviewer feedback:
 
 - Read the `QA Comment/Bug Description` column with the Sheets route. Use `google-drive:google-drive-comments` to read any spreadsheet comments and replies.
 - For each Drive comment that requests a row change, map it to exactly one checklist row using one or more of: a `sheet_cell_range` or explicit A1 range, an explicit worksheet row number, a check number in column `A` that resolves to one current row, or an exact quoted `Description` value.
-- Read the resolved `A:G` row and confirm that its current number and description match the comment evidence before acting.
+- Read the resolved `A:H` row and confirm that its current number and description match the comment evidence before acting.
 - Do not rely on Drive `anchor` metadata alone because spreadsheet comments may be unanchored or expose unsupported anchor shapes.
 - If the evidence resolves to zero or multiple rows, conflicts with the current row, or identifies only the file generally, leave the sheet unchanged for that comment and report the comment ID and reason.
 - Only after confirming a unique target may the agent remove or rewrite a row marked `remove check`.
 - Before changing any QA Comment cell, read its `userEnteredValue`, `formattedValue`, `textFormatRuns`, and `hyperlink` metadata.
 - Add requested missing checks.
 - Clear a QA Comment cell only when its complete trimmed content consists solely of a processed reviewer directive, such as `remove check`, and the row remains in the sheet.
-- If a reviewer directive shares a cell with QA evidence, remove only the exact directive line. Preserve all bug descriptions, `Screenshot` labels, target URLs, and unrelated text.
+- If a reviewer directive shares a cell with QA evidence, remove only the exact directive line. Preserve all bug descriptions, legacy `Screenshot` labels, target URLs, and unrelated text.
 - When changing mixed rich text, rebuild the `textFormatRuns` indexes against the updated string while preserving every remaining link and text style.
 - If separating a reviewer directive from QA evidence is ambiguous, leave the cell unchanged and report it.
 - Re-read every changed cell with `formattedValue`, `textFormatRuns`, and `hyperlink` metadata after writing.
@@ -162,17 +167,17 @@ Before creating or changing checklist formatting, read and apply `references/che
 
 After writing and deleting unused rows:
 
-1. Call `get_spreadsheet_metadata` with conditional-format rules included. Confirm the workbook title, exactly one worksheet named `checklist`, its `sheetId`, `gridProperties.rowCount` equal to the final checklist row, at least seven columns, and conditional-format rules covering the executable Status cells with the values and colors defined in the style guide.
-2. Read plain values from a small top range such as `A1:G5` and a small range containing the final checklist rows. Confirm the headers, first rows, and final rows.
+1. Call `get_spreadsheet_metadata` with conditional-format rules included. Confirm the workbook title, exactly one worksheet named `checklist`, its `sheetId`, `gridProperties.rowCount` equal to the final checklist row, at least eight columns, and conditional-format rules covering the executable Status cells with the values and colors defined in the style guide.
+2. Read plain values from a small top range such as `A1:H5` and a small range containing the final checklist rows. Confirm the headers, first rows, and final rows.
 3. Use `get_spreadsheet_cells` with `formattedValue`, `userEnteredValue`, `dataValidation`, `userEnteredFormat`, `effectiveFormat`, `textFormatRuns`, and `hyperlink` for these bounded samples:
    - the header row
    - one row of every category type present
    - the first and last numbered executable rows
-   - every populated TestPlanIt cell and every rich-text cell changed during the task
+   - every populated Attachments cell, TestPlanIt cell, and every rich-text cell changed during the task
 4. Compare sampled `userEnteredFormat` and `effectiveFormat` values, including borders, fills, font styling, alignment, and wrapping, against the style guide. Confirm category rows have no dropdowns and sampled executable rows have the required Status and Area dropdowns.
-5. To verify numbering and dropdown coverage for every row, read columns `A`, `C`, and `F` through the final row in bounded chunks with `formattedValue` and `dataValidation`. The nonblank values in column `A` must form the exact sequence `1` through `N` with no gaps, duplicates, or section restarts; category rows must remain blank. Every numbered row must have both dropdowns, and every category row must have neither.
-6. Verify each populated TestPlanIt or screenshot link from its `textFormatRuns` or `hyperlink` metadata, including the visible label and target URL.
-7. To claim that formatting and borders are correct across the entire checklist, read `A1:G<final row>` in bounded chunks with `userEnteredFormat` and `effectiveFormat`. Otherwise report formatting as spot-checked against the representative rows above.
+5. To verify numbering and dropdown coverage for every row, read columns `A`, `C`, and `G` through the final row in bounded chunks with `formattedValue` and `dataValidation`. The nonblank values in column `A` must form the exact sequence `1` through `N` with no gaps, duplicates, or section restarts; category rows must remain blank. Every numbered row must have both dropdowns, and every category row must have neither. Confirm `Attachments` cells in column `F` have neither dropdown.
+6. Verify each populated Attachments or TestPlanIt link from its `textFormatRuns` or `hyperlink` metadata, including the visible label and target URL.
+7. To claim that formatting and borders are correct across the entire checklist, read `A1:H<final row>` in bounded chunks with `userEnteredFormat` and `effectiveFormat`. Otherwise report formatting as spot-checked against the representative rows above.
 8. When available, inspect the rendered Google Sheet at normal zoom for clipping, broken wrapping, unreadable controls, and layout damage.
 
 Do not claim full verification for properties that were only spot-checked. If reads are rate-limited, report exactly which checks succeeded and which remain unverified. Do not keep retrying large ranges after quota errors.
