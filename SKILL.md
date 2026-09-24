@@ -92,6 +92,13 @@ Apply the Status and Area dropdowns defined in the style guide only to numbered 
 
 Convert source material into specific, executable checklist rows.
 
+Write atomic executable checks:
+
+- Each numbered row contains one condition, one behavior, and one expected result.
+- Split independently passable or fail-able logic into separate numbered rows, even when it belongs to the same feature or subsection.
+- Use separate rows for positive and negative paths, different destinations or roles, distinct field groups, and API versus document or UI outcomes.
+- Before finalizing a row, ask: `Could one part pass while another part fails?` If yes, split the row.
+
 For page/tab tables:
 
 - Use each page as a subsection row.
@@ -111,6 +118,8 @@ For feature tickets:
 Before creating or changing list-page checks, read [references/list-page-check-guide.md](references/list-page-check-guide.md). It gives the implementation-discovery steps and atomic coverage baseline for layout, search, columns, sorting, filters (including multiselect and combined-filter coverage), pagination, files, page states, and creation permissions. Use it only after confirming the actual page contract; do not invent behaviours the page does not implement.
 
 ## Create/Edit Page Checklist Flow
+
+When a checklist covers both modes, always place all Create-page checks before all Edit-page checks.
 
 Before creating or changing create-page or edit-page checks, read [references/create-edit-page-check-guide.md](references/create-edit-page-check-guide.md). It gives the implementation-discovery steps and coverage baseline for page layout, form fields, read-only information, separate top and bottom action blocks, permissions, validation, persistence, dates, history, and workflow outputs. Use it only after confirming the create/edit contract and mode-specific differences; do not invent behaviours the page does not implement.
 
