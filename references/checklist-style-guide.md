@@ -70,16 +70,20 @@ Set column widths close to:
 Status dropdown values in order:
 
 - `PASSED`
+- `PARTIALLY PASSED`
 - `FAILED`
 - `SKIPPED`
 
-Use **Reject the input** for the Status dropdown. In Sheets API requests, set `condition.type` to `ONE_OF_LIST`, `strict` to `true`, and `showCustomUi` to `true`. Keep new Status cells blank and preserve existing values when repairing validation.
+Use **Reject the input** for the Status dropdown. In Sheets API requests, set `condition.type` to `ONE_OF_LIST`, `strict` to `true`, and `showCustomUi` to `true`. Leave Status cells requiring manual verification blank and preserve existing values when repairing validation.
 
-Apply the Status dropdown to numbered executable rows only. Do not apply it to major section, subsection, or nested subcategory rows.
+After creation, set `SKIPPED` for checks fully covered by verified automated test assertions and explain the reason with exact test references in column D, following SKILL.md. Leave manual checks unexecuted until testing. Apply the Status dropdown to numbered executable rows only. Do not apply it to major section, subsection, or nested subcategory rows.
+
+Use `PARTIALLY PASSED` after execution when only part of a check is verified successfully. Column D must explain what passed, what remains unverified, and why. It is not a full pass, must not hide a known failure or blocker, and is reported separately in QA summaries. Unexecuted checks do not qualify solely because source-reviewed tests cover part of them.
 
 Status conditional colors:
 
 - `PASSED`: green `#00ff00`
+- `PARTIALLY PASSED`: light blue `#9fc5e8`
 - `FAILED`: red `#ff0000`
 - `SKIPPED`: orange `#ff6d01`
 
@@ -88,7 +92,7 @@ Area dropdown values:
 - `Frontend`
 - `Backend`
 
-Apply the Area dropdown to numbered executable rows only. Leave all Area cells blank when creating a checklist; do not prepopulate a value. Do not apply the Area dropdown to major section, subsection, or nested subcategory rows.
+Apply the Area dropdown to numbered executable rows only. Populate every numbered row with `Frontend` or `Backend` according to the primary behavior being verified, following the automated coverage review and Area rules in SKILL.md. Leave category rows blank and do not apply the Area dropdown to major section, subsection, or nested subcategory rows.
 
 ## Writing Checklist Rows
 
