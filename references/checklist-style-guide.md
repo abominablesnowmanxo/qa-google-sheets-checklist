@@ -67,11 +67,13 @@ Set column widths close to:
 
 ## Status Values
 
-Status dropdown values:
+Status dropdown values in order:
 
 - `PASSED`
 - `FAILED`
 - `SKIPPED`
+
+Use **Reject the input** for the Status dropdown. In Sheets API requests, set `condition.type` to `ONE_OF_LIST`, `strict` to `true`, and `showCustomUi` to `true`. Keep new Status cells blank and preserve existing values when repairing validation.
 
 Apply the Status dropdown to numbered executable rows only. Do not apply it to major section, subsection, or nested subcategory rows.
 

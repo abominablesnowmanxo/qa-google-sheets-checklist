@@ -78,7 +78,7 @@ Leave `Status`, `QA Comment/Bug Description`, `Dev Comment`, `Attachments`, and 
 
 Always include `Attachments` in column `F` and the final `TestPlanIt` column in `H`. Leave `Attachments` blank until evidence is added. When an executable check was taken from a TestPlanIt test case, populate `H` with a clickable rich-text label in the form `TestPlanIt #<case ID>` that links directly to that case. Use the TestPlanIt case URL supplied by TestPlanIt; do not show a raw URL. Leave the cell blank for checks that were not taken from TestPlanIt, and for all category rows.
 
-Apply the Status and Area dropdowns defined in the style guide only to numbered executable check rows. Do not apply either dropdown to major section, subsection, or nested subcategory rows.
+Apply the Status and Area dropdowns defined in the style guide only to numbered executable check rows. Do not apply either dropdown to major section, subsection, or nested subcategory rows. If a destination inherits a Status rule that allows invalid input, repair its validation and preserve any recorded status values.
 
 ## Row Numbering
 
@@ -92,9 +92,18 @@ Apply the Status and Area dropdowns defined in the style guide only to numbered 
 
 Convert source material into specific, executable checklist rows.
 
+Use the applicable test design techniques to select scenarios before writing checklist rows.
+
+- Equivalence partitioning. Test one representative value from each relevant valid and invalid class.
+- Boundary value analysis. For each relevant limit, test the limit itself and the nearest values below and above it, using the field's precision.
+- Decision table testing. When several conditions determine the expected result, write a check for each feasible rule in scope.
+- Pairwise testing. When exhaustive coverage of parameter combinations is impractical, cover every feasible pair of selected parameter values. Add explicit checks for critical combinations involving three or more parameters.
+
+Write one numbered row per scenario with concrete inputs and one observable expected result. A scenario may combine several conditions.
+
 Write atomic executable checks:
 
-- Each numbered row contains one condition, one behavior, and one expected result.
+- Each numbered row contains one scenario, one behavior, and one expected result.
 - Split independently passable or fail-able logic into separate numbered rows, even when it belongs to the same feature or subsection.
 - Use separate rows for positive and negative paths, different destinations or roles, distinct field groups, and API versus document or UI outcomes.
 - Before finalizing a row, ask: `Could one part pass while another part fails?` If yes, split the row.
@@ -184,9 +193,9 @@ After writing and deleting unused rows:
    - the first and last numbered executable rows
    - every populated Attachments cell, TestPlanIt cell, and every rich-text cell changed during the task
 4. Compare sampled `userEnteredFormat` and `effectiveFormat` values, including borders, fills, font styling, alignment, and wrapping, against the style guide. Confirm category rows have no dropdowns and sampled executable rows have the required Status and Area dropdowns.
-5. To verify numbering and dropdown coverage for every row, read columns `A`, `C`, and `G` through the final row in bounded chunks with `formattedValue` and `dataValidation`. The nonblank values in column `A` must form the exact sequence `1` through `N` with no gaps, duplicates, or section restarts; category rows must remain blank. Every numbered row must have both dropdowns, and every category row must have neither. Confirm `Attachments` cells in column `F` have neither dropdown.
+5. To verify numbering and dropdown coverage for every row, read columns `A`, `C`, and `G` through the final row in bounded chunks with `formattedValue` and `dataValidation`. The nonblank values in column `A` must form the exact sequence `1` through `N` with no gaps, duplicates, or section restarts; category rows must remain blank. Every numbered row must have both dropdowns, and every category row must have neither. Confirm each Status rule uses `strict: true` with the options in the order specified in the style guide. Confirm `Attachments` cells in column `F` have neither dropdown.
 6. Verify each populated Attachments or TestPlanIt link from its `textFormatRuns` or `hyperlink` metadata, including the visible label and target URL.
 7. To claim that formatting and borders are correct across the entire checklist, read `A1:H<final row>` in bounded chunks with `userEnteredFormat` and `effectiveFormat`. Otherwise report formatting as spot-checked against the representative rows above.
-8. When available, inspect the rendered Google Sheet at normal zoom for clipping, broken wrapping, unreadable controls, and layout damage.
+8. When available, inspect the rendered Google Sheet at normal zoom for clipping, broken wrapping, unreadable controls, and layout damage. If the user asks about keyboard selection, verify which option is highlighted immediately after pressing Enter on a blank Status cell in the Sheets editor. A populated cell can highlight its saved value.
 
 Do not claim full verification for properties that were only spot-checked. If reads are rate-limited, report exactly which checks succeeded and which remain unverified. Do not keep retrying large ranges after quota errors.
