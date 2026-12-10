@@ -29,8 +29,9 @@ For a new or existing checklist:
 1. Read the current worksheet structure and all source material or reviewer feedback relevant to the requested change.
 2. Populate or update the checklist using the eight-column structure from the style reference.
 3. Apply or preserve all formatting and dropdown rules from `references/checklist-style-guide.md`.
-4. Delete unused rows below the final checklist row when rebuilding or shortening the checklist.
-5. Run the content, structure, formatting, validation, and rich-text verification below.
+4. After creating the checklist, review automated test coverage and fill columns C, D and G as described below. Recheck coverage for added or materially changed rows.
+5. Delete unused rows below the final checklist row when rebuilding or shortening the checklist.
+6. Run the content, structure, formatting, validation, and rich-text verification below.
 
 ## Style Reference
 
@@ -74,11 +75,24 @@ Use these columns:
 | G | Area |
 | H | TestPlanIt |
 
-Leave `Status`, `QA Comment/Bug Description`, `Dev Comment`, `Attachments`, and `Area` blank for new checklists.
+For new checklists, leave `Dev Comment` and `Attachments` blank. Populate `Area` for every numbered check. After the automated coverage review, set `Status` and `QA Comment/Bug Description` for covered checks as described below; leave them blank for checks still requiring manual verification.
 
 Always include `Attachments` in column `F` and the final `TestPlanIt` column in `H`. Leave `Attachments` blank until evidence is added. When an executable check was taken from a TestPlanIt test case, populate `H` with a clickable rich-text label in the form `TestPlanIt #<case ID>` that links directly to that case. Use the TestPlanIt case URL supplied by TestPlanIt; do not show a raw URL. Leave the cell blank for checks that were not taken from TestPlanIt, and for all category rows.
 
 Apply the Status and Area dropdowns defined in the style guide only to numbered executable check rows. Do not apply either dropdown to major section, subsection, or nested subcategory rows. If a destination inherits a Status rule that allows invalid input, repair its validation and preserve any recorded status values.
+
+## Automated coverage review and Area
+
+After creating a checklist, inspect the relevant automated tests on the task branch and map every numbered check to the behavior actually asserted. Read test setup, assertions and mocks; a matching name, test count, developer report or TestPlanIt case alone does not prove automated coverage.
+
+- When automated tests cover the complete check, set column `C` to `SKIPPED` and column `D` to the reason for skipping duplicate manual verification. Include the exact test file and test identifier, the behavior it asserts, and whether coverage was reviewed in source only or verified by execution. Example: `Manual retest skipped: covered by tests/test_labels.py::test_repeat_request_reuses_shipment, which asserts one shipment and unchanged costs. Source reviewed; not executed during checklist creation.` Use the checklist language.
+- Source review can establish coverage without a new test run. Do not describe an unexecuted test as passed. If execution evidence is available, identify its commit and result; failing, disabled or skipped automated tests do not justify skipping manual verification.
+- Partial coverage does not justify `SKIPPED` for the whole check. Source review alone leaves the status blank: describe the automated portion and remaining manual work in `D`, or split the check into independently executable rows and renumber. After actual execution verifies part of a check, `PARTIALLY PASSED` is allowed with a column D comment stating what passed, what remains unverified, and why. It is not a full pass and must not hide a known failure or blocker. Mocks of carrier booking, Shopify, printer output or real pack-table behavior do not prove those external outcomes.
+- If tests are unavailable or coverage is unclear, leave `C` blank and state the specific coverage gap in `D`. Do not infer coverage from implementation code alone.
+- Fill column `G` for every numbered check with `Frontend` for interface behavior, browser interactions, layout and operator-facing controls, or `Backend` for API contracts, validation, persistence, integrations, tasks and server-side processing. For checks spanning both, split distinct outcomes where practical; otherwise select the primary behavior being verified. Leave category rows blank.
+- Preserve recorded QA results and evidence when updating an existing checklist. Do not replace a manual result or bug description with an automated-coverage note; append relevant coverage information without erasing existing content or links.
+
+Before delivery, re-read columns `C`, `D` and `G`. Confirm every automation-based `SKIPPED` row has a concrete test reference and reason, every numbered row has an allowed Area value, and category rows have none. Report any unverified coverage separately from test execution results.
 
 ## Row Numbering
 
@@ -193,7 +207,7 @@ After writing and deleting unused rows:
    - the first and last numbered executable rows
    - every populated Attachments cell, TestPlanIt cell, and every rich-text cell changed during the task
 4. Compare sampled `userEnteredFormat` and `effectiveFormat` values, including borders, fills, font styling, alignment, and wrapping, against the style guide. Confirm category rows have no dropdowns and sampled executable rows have the required Status and Area dropdowns.
-5. To verify numbering and dropdown coverage for every row, read columns `A`, `C`, and `G` through the final row in bounded chunks with `formattedValue` and `dataValidation`. The nonblank values in column `A` must form the exact sequence `1` through `N` with no gaps, duplicates, or section restarts; category rows must remain blank. Every numbered row must have both dropdowns, and every category row must have neither. Confirm each Status rule uses `strict: true` with the options in the order specified in the style guide. Confirm `Attachments` cells in column `F` have neither dropdown.
+5. To verify numbering, automation-skip reasons, Area values and dropdown coverage for every row, read columns `A`, `C`, `D`, and `G` through the final row in bounded chunks with `formattedValue` and `dataValidation`. The nonblank values in column `A` must form the exact sequence `1` through `N` with no gaps, duplicates, or section restarts; category rows must remain blank. Every numbered row must have both dropdowns, and every category row must have neither. Confirm each Status rule uses `strict: true` with the options in the order specified in the style guide. Confirm `Attachments` cells in column `F` have neither dropdown.
 6. Verify each populated Attachments or TestPlanIt link from its `textFormatRuns` or `hyperlink` metadata, including the visible label and target URL.
 7. To claim that formatting and borders are correct across the entire checklist, read `A1:H<final row>` in bounded chunks with `userEnteredFormat` and `effectiveFormat`. Otherwise report formatting as spot-checked against the representative rows above.
 8. When available, inspect the rendered Google Sheet at normal zoom for clipping, broken wrapping, unreadable controls, and layout damage. If the user asks about keyboard selection, verify which option is highlighted immediately after pressing Enter on a blank Status cell in the Sheets editor. A populated cell can highlight its saved value.
