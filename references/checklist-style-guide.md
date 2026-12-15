@@ -25,6 +25,10 @@ When starting from a legacy seven-column template, insert `Attachments` before `
 
 Always include `Attachments` in column `F` and the final `TestPlanIt` column in `H`. Leave `Attachments` blank until evidence is added. For a check taken from TestPlanIt, add a clickable rich-text `TestPlanIt #<case ID>` label linked to the source case. Leave it blank for checks not taken from TestPlanIt and for all category rows.
 
+## QA Context row
+
+On new checklists, keep the headers in row 1. Use body formatting for row 2 with a bold, underlined rich-text link labeled `QA Context for Skydive` in `B2`. Leave `A2` and `C2:H2` blank. Apply no dropdowns or status colors to this row. Exclude it from numbering, section grouping and TestPlanIt imports. Start checklist content in row 3.
+
 ## Sections
 
 Default major section labels:

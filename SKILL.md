@@ -1,6 +1,6 @@
 ---
 name: qa-google-sheets-checklist
-description: Create and update Floship QA checklists as Google Sheets using the Google Drive plugin and the saved checklist template style. Use when Codex needs to turn a ticket, feature description, page/tab table, regression scope, dashboard list, or QA notes into a checklist; process reviewer feedback; add screenshot evidence; renumber checks; or repair checklist formatting and dropdowns.
+description: Create Floship QA checklists in Google Sheets with a linked QA Context document for Skydive, or update existing checklists. Use when Codex needs to turn a ticket, feature description, page/tab table, regression scope, dashboard list, or QA notes into a checklist; process reviewer feedback; add screenshot evidence; renumber checks; or repair checklist formatting and dropdowns.
 ---
 
 # QA Google Sheets Checklist
@@ -13,6 +13,7 @@ Use the unified Google Drive plugin as the connector, then route each operation 
 
 - **REQUIRED SUB-SKILL:** Use `google-drive:google-drive` for template copying, file and folder discovery, screenshot-folder creation, and screenshot uploads.
 - **REQUIRED SUB-SKILL:** Use `google-drive:google-sheets` for spreadsheet metadata, cell reads and writes, formatting, validation, conditional formatting, rich text, row deletion, and `batchUpdate`.
+- **REQUIRED FOR NEW CHECKLISTS:** Use `google-drive:google-docs` to create and verify the native QA Context document for Skydive.
 - **REQUIRED SUB-SKILL:** Use `google-drive:google-drive-comments` when reviewer feedback includes Drive comments or replies.
 - **CONDITIONAL SUB-SKILL:** Use `spreadsheets:Spreadsheets` only for the fallback authoring/import route described below.
 
@@ -22,7 +23,7 @@ For a new checklist:
 
 1. Create the destination with the native-template route or its defined fallback.
 2. Name the file after the ticket or requested checklist.
-3. Use one worksheet named `checklist`.
+3. Use one worksheet named `checklist`. Reserve row 2 once for QA Context, shifting any retained content down intact. On retry, resume with the same spreadsheet and reserved row.
 
 For a new or existing checklist:
 
@@ -31,7 +32,22 @@ For a new or existing checklist:
 3. Apply or preserve all formatting and dropdown rules from `references/checklist-style-guide.md`.
 4. After creating the checklist, review automated test coverage and fill columns C, D and G as described below. Recheck coverage for added or materially changed rows.
 5. Delete unused rows below the final checklist row when rebuilding or shortening the checklist.
-6. Run the content, structure, formatting, validation, and rich-text verification below.
+6. For every new checklist, automatically create and link [QA Context for Skydive](#qa-context-for-skydive) after the coverage review, including on the import fallback. On existing checklists, preserve any context row and link during edits and rebuilds. Only add or revise context on those sheets when requested.
+7. Run the content, structure, formatting, validation, and rich-text verification below.
+
+## QA Context for Skydive
+
+Create one native Google Doc named `<ticket key or checklist title> - QA Context`. Start with a link back to the destination checklist. Keep sharing settings unchanged.
+
+Write a short testing brief in Russian unless the user specifies another language. Preserve exact UI labels and identifiers. Group guidance by checklist section so Skydive can use it without reading the repository.
+
+- Explain the change, business rules and observable acceptance criteria. Link the ticket and relevant PR when available. Use requirements for expected results. Flag gaps or conflicts with code, documentation or tests instead of guessing.
+- Give the staging or review app entry point, navigation, roles, settings, prerequisites and safe sample data needed to run the checks. Omit credentials, tokens and personal data.
+- Highlight validation boundaries, edge cases, regression risks and known issues supported by the sources. Summarize automated coverage and what still needs manual testing. Distinguish source review from executed tests.
+
+Before retrying, check the existing link and any returned Doc ID. If both are missing, search Drive by title. Reuse only a document verified for this spreadsheet by its backlink or the original creation receipt. Resolve ambiguous matches or uncertain writes before creating another file.
+
+Read back the Doc and verify its contents and checklist link. After populating and formatting the sheet, write the label and its `textFormatRuns` link to the verified Doc URL together in `B2`. If creation, linking or verification fails, preserve completed work and report the unfinished step with any verified links. Never substitute a placeholder URL.
 
 ## Style Reference
 
@@ -203,12 +219,13 @@ After writing and deleting unused rows:
 2. Read plain values from a small top range such as `A1:H5` and a small range containing the final checklist rows. Confirm the headers, first rows, and final rows.
 3. Use `get_spreadsheet_cells` with `formattedValue`, `userEnteredValue`, `dataValidation`, `userEnteredFormat`, `effectiveFormat`, `textFormatRuns`, and `hyperlink` for these bounded samples:
    - the header row
+   - the QA Context row when present or required
    - one row of every category type present
    - the first and last numbered executable rows
    - every populated Attachments cell, TestPlanIt cell, and every rich-text cell changed during the task
 4. Compare sampled `userEnteredFormat` and `effectiveFormat` values, including borders, fills, font styling, alignment, and wrapping, against the style guide. Confirm category rows have no dropdowns and sampled executable rows have the required Status and Area dropdowns.
 5. To verify numbering, automation-skip reasons, Area values and dropdown coverage for every row, read columns `A`, `C`, `D`, and `G` through the final row in bounded chunks with `formattedValue` and `dataValidation`. The nonblank values in column `A` must form the exact sequence `1` through `N` with no gaps, duplicates, or section restarts; category rows must remain blank. Every numbered row must have both dropdowns, and every category row must have neither. Confirm each Status rule uses `strict: true` with the options in the order specified in the style guide. Confirm `Attachments` cells in column `F` have neither dropdown.
-6. Verify each populated Attachments or TestPlanIt link from its `textFormatRuns` or `hyperlink` metadata, including the visible label and target URL.
+6. For new checklists, confirm `A2:H2` matches the style guide and the `B2` link targets the verified QA Context Doc ID. Return both verified links on delivery. Verify each populated Attachments or TestPlanIt link from its `textFormatRuns` or `hyperlink` metadata, including the visible label and target URL.
 7. To claim that formatting and borders are correct across the entire checklist, read `A1:H<final row>` in bounded chunks with `userEnteredFormat` and `effectiveFormat`. Otherwise report formatting as spot-checked against the representative rows above.
 8. When available, inspect the rendered Google Sheet at normal zoom for clipping, broken wrapping, unreadable controls, and layout damage. If the user asks about keyboard selection, verify which option is highlighted immediately after pressing Enter on a blank Status cell in the Sheets editor. A populated cell can highlight its saved value.
 
