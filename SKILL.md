@@ -7,6 +7,30 @@ description: Create Floship QA checklists in Google Sheets with a linked QA Cont
 
 Use this skill to create and maintain QA checklist spreadsheets in Google Sheets for Floship.
 
+## Chat title
+
+When creating or updating a checklist, confirm the primary FP ticket's key and title in Paca. Use `set_thread_title` with only `title` to rename the current chat to `FP-<ticket number>. <ticket title>`. Pass the full title exactly as written in Paca, even if Codex shortens it for display. If there is no clear primary FP ticket or its title is unavailable, leave the chat title unchanged.
+
+## Source of Truth
+
+- Use ticket requirements, acceptance criteria and confirmed clarifications in comments or user feedback to define expected behavior. For work without a ticket, use the supplied requirements or confirmed regression scope.
+- Use implementation details and automated tests as supporting evidence. Never assume a behavior is correct just because the code implements it or a test asserts it.
+- Include checks for explicitly required behavior even when the implementation is missing. Do not invent behavior outside the requirements or confirmed regression scope.
+- If code or tests contradict a clear requirement, keep the required outcome and flag the discrepancy in column `D`. Never mark the check `SKIPPED` while the discrepancy remains unresolved.
+- If requirements are unclear or contradictory, ask for clarification. Defer only the affected expectations and continue independent checks as the active execution mode allows.
+
+## Checklist scope
+
+Default to a compact checklist. Select scenarios before writing rows or reviewing automated coverage.
+
+- Cover every distinct required outcome. Include critical negative cases and directly affected regression risks when the change could break a confirmed rule, such as access control or data integrity. Keep the expected result grounded in [Source of Truth](#source-of-truth).
+- Use one representative per equivalent behavior. Repeat across roles, platforms, devices, screen sizes or settings only when the expected behavior or a concrete risk differs, or the user or requirements explicitly call for separate coverage.
+- Use code, automated tests and existing QA reports to check coverage. Do not turn each test, implementation detail, legacy state or migration into a checklist row.
+- Expand regression only when the user explicitly requests it. Limit additional cases to the named areas. A request for full filter regression covers filters only. A request to run all existing checks keeps the existing scope.
+- Preserve explicitly supplied inventories of pages, tabs or test cases. When updating a sheet, apply these rules to newly authored scenarios. Leave existing checks and evidence intact unless the requested edit calls for changes.
+
+Before writing, ask of each proposed row, "Which requirement or concrete in-scope risk would go untested if I removed this row?" Drop rows without an answer and merge equivalent cases. Confirm all required outcomes still have coverage. Let the requirements determine the row count.
+
 ## Required Skills and Tools
 
 Use the unified Google Drive plugin as the connector, then route each operation through the matching skill:
@@ -43,7 +67,7 @@ Write a short testing brief in Russian unless the user specifies another languag
 
 - Explain the change, business rules and observable acceptance criteria. Link the ticket and relevant PR when available. Use requirements for expected results. Flag gaps or conflicts with code, documentation or tests instead of guessing.
 - Give the staging or review app entry point, navigation, roles, settings, prerequisites and safe sample data needed to run the checks. Omit credentials, tokens and personal data.
-- Highlight validation boundaries, edge cases, regression risks and known issues supported by the sources. Summarize automated coverage and what still needs manual testing. Distinguish source review from executed tests.
+- Highlight relevant boundaries, risks and known issues within the selected checklist scope. Summarize automated coverage and what still needs manual testing. Distinguish source review from executed tests.
 
 Before retrying, check the existing link and any returned Doc ID. If both are missing, search Drive by title. Reuse only a document verified for this spreadsheet by its backlink or the original creation receipt. Resolve ambiguous matches or uncertain writes before creating another file.
 
@@ -91,7 +115,7 @@ Use these columns:
 | G | Area |
 | H | TestPlanIt |
 
-For new checklists, leave `Dev Comment` and `Attachments` blank. Populate `Area` for every numbered check. After the automated coverage review, set `Status` and `QA Comment/Bug Description` for covered checks as described below; leave them blank for checks still requiring manual verification.
+For new checklists, leave `Dev Comment` and `Attachments` blank. Populate `Area` for every numbered check. After the automated coverage review, set `Status` and `QA Comment/Bug Description` for covered checks as described below. Leave the status blank for unexecuted manual checks and use column `D` for any coverage gaps or discrepancies.
 
 Always include `Attachments` in column `F` and the final `TestPlanIt` column in `H`. Leave `Attachments` blank until evidence is added. When an executable check was taken from a TestPlanIt test case, populate `H` with a clickable rich-text label in the form `TestPlanIt #<case ID>` that links directly to that case. Use the TestPlanIt case URL supplied by TestPlanIt; do not show a raw URL. Leave the cell blank for checks that were not taken from TestPlanIt, and for all category rows.
 
@@ -101,14 +125,14 @@ Apply the Status and Area dropdowns defined in the style guide only to numbered 
 
 After creating a checklist, inspect the relevant automated tests on the task branch and map every numbered check to the behavior actually asserted. Read test setup, assertions and mocks; a matching name, test count, developer report or TestPlanIt case alone does not prove automated coverage.
 
-- When automated tests cover the complete check, set column `C` to `SKIPPED` and column `D` to the reason for skipping duplicate manual verification. Include the exact test file and test identifier, the behavior it asserts, and whether coverage was reviewed in source only or verified by execution. Example: `Manual retest skipped: covered by tests/test_labels.py::test_repeat_request_reuses_shipment, which asserts one shipment and unchanged costs. Source reviewed; not executed during checklist creation.` Use the checklist language.
+- When automated tests cover the complete check and their assertions agree with the required outcome, set column `C` to `SKIPPED` and column `D` to the reason for skipping duplicate manual verification. Include the exact test file and test identifier, the behavior it asserts, and whether coverage was reviewed in source only or verified by execution. Example: `Manual retest skipped: covered by tests/test_labels.py::test_repeat_request_reuses_shipment, which asserts one shipment and unchanged costs. Source reviewed; not executed during checklist creation.` Use the checklist language.
 - Source review can establish coverage without a new test run. Do not describe an unexecuted test as passed. If execution evidence is available, identify its commit and result; failing, disabled or skipped automated tests do not justify skipping manual verification.
-- Partial coverage does not justify `SKIPPED` for the whole check. Source review alone leaves the status blank: describe the automated portion and remaining manual work in `D`, or split the check into independently executable rows and renumber. After actual execution verifies part of a check, `PARTIALLY PASSED` is allowed with a column D comment stating what passed, what remains unverified, and why. It is not a full pass and must not hide a known failure or blocker. Mocks of carrier booking, Shopify, printer output or real pack-table behavior do not prove those external outcomes.
+- Partial coverage does not justify `SKIPPED` for the whole check. For source review alone, leave the status blank and describe the automated portion and remaining manual work in `D`. Split and renumber only if distinct required outcomes need separate verdicts. After actual execution verifies part of a check, `PARTIALLY PASSED` is allowed with a column D comment stating what passed, what remains unverified, and why. It is not a full pass and must not hide a known failure or blocker. Mocks of carrier booking, Shopify, printer output or real pack-table behavior do not prove those external outcomes.
 - If tests are unavailable or coverage is unclear, leave `C` blank and state the specific coverage gap in `D`. Do not infer coverage from implementation code alone.
 - Fill column `G` for every numbered check with `Frontend` for interface behavior, browser interactions, layout and operator-facing controls, or `Backend` for API contracts, validation, persistence, integrations, tasks and server-side processing. For checks spanning both, split distinct outcomes where practical; otherwise select the primary behavior being verified. Leave category rows blank.
 - Preserve recorded QA results and evidence when updating an existing checklist. Do not replace a manual result or bug description with an automated-coverage note; append relevant coverage information without erasing existing content or links.
 
-Before delivery, re-read columns `C`, `D` and `G`. Confirm every automation-based `SKIPPED` row has a concrete test reference and reason, every numbered row has an allowed Area value, and category rows have none. Report any unverified coverage separately from test execution results.
+Before delivery, re-read columns `C`, `D` and `G`. Confirm every automation-based `SKIPPED` row has a concrete test reference and a reason for skipping manual verification. Verify that the cited assertions match the required outcome. Confirm every numbered row has an allowed Area value, and category rows have none. Report any unverified coverage separately from test execution results.
 
 ## Row Numbering
 
@@ -120,25 +144,12 @@ Before delivery, re-read columns `C`, `D` and `G`. Confirm every automation-base
 
 ## Scenario Writing
 
-Convert source material into specific, executable checklist rows.
+Apply [Checklist scope](#checklist-scope) first. Write each row with concrete inputs, the action and one observable outcome. Keep prerequisites and intermediate steps in the same scenario. Split independent outcomes that need separate verdicts, such as a required UI redirect and a server-side denial.
 
-Use the applicable test design techniques to select scenarios before writing checklist rows.
+- Choose meaningful boundaries where the expected result changes. For a midnight cutoff, cover access just before midnight and enforcement at midnight. Add finer time increments only if they change a required outcome.
+- Use decision tables to identify distinct rules. In compact mode, choose one example per distinct rule. Reserve exhaustive combinations, full boundary sweeps and pairwise coverage for explicitly requested regression within its stated scope.
 
-- Equivalence partitioning. Test one representative value from each relevant valid and invalid class.
-- Boundary value analysis. For each relevant limit, test the limit itself and the nearest values below and above it, using the field's precision.
-- Decision table testing. When several conditions determine the expected result, write a check for each feasible rule in scope.
-- Pairwise testing. When exhaustive coverage of parameter combinations is impractical, cover every feasible pair of selected parameter values. Add explicit checks for critical combinations involving three or more parameters.
-
-Write one numbered row per scenario with concrete inputs and one observable expected result. A scenario may combine several conditions.
-
-Write atomic executable checks:
-
-- Each numbered row contains one scenario, one behavior, and one expected result.
-- Split independently passable or fail-able logic into separate numbered rows, even when it belongs to the same feature or subsection.
-- Use separate rows for positive and negative paths, different destinations or roles, distinct field groups, and API versus document or UI outcomes.
-- Before finalizing a row, ask: `Could one part pass while another part fails?` If yes, split the row.
-
-For page/tab tables:
+When the user supplies a page/tab inventory for coverage:
 
 - Use each page as a subsection row.
 - Use each tab as a check row under that page.
@@ -150,17 +161,15 @@ For feature tickets:
 - Group checks by relevant area or flow.
 - Prefer concrete checks over vague wording.
 - Preserve useful product terms from the source.
-- Do not invent behavior that the ticket does not imply.
+- Follow [Source of Truth](#source-of-truth) when defining expected results.
 
 ## List Page Checklist Flow
 
-Before creating or changing list-page checks, read [references/list-page-check-guide.md](references/list-page-check-guide.md). It gives the implementation-discovery steps and atomic coverage baseline for layout, search, columns, sorting, filters (including multiselect and combined-filter coverage), pagination, files, page states, and creation permissions. Use it only after confirming the actual page contract; do not invent behaviours the page does not implement.
+Before drafting list-page checks, read the [list-page guide](references/list-page-check-guide.md) within [Checklist scope](#checklist-scope). For a change to a single filter, cover its required matching behavior and any affected interactions. Leave unrelated columns, sorting and pagination out.
 
 ## Create/Edit Page Checklist Flow
 
-When a checklist covers both modes, always place all Create-page checks before all Edit-page checks.
-
-Before creating or changing create-page or edit-page checks, read [references/create-edit-page-check-guide.md](references/create-edit-page-check-guide.md). It gives the implementation-discovery steps and coverage baseline for page layout, form fields, read-only information, separate top and bottom action blocks, permissions, validation, persistence, dates, history, and workflow outputs. Use it only after confirming the create/edit contract and mode-specific differences; do not invent behaviours the page does not implement.
+Before drafting form checks, read the [create/edit guide](references/create-edit-page-check-guide.md) within [Checklist scope](#checklist-scope). Cover shared behavior once. Put Create checks before Edit checks when both modes have distinct outcomes.
 
 ## Screenshot Evidence Flow
 
